@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AE Beat-Deck — Laboratorio de After Effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#0E0E12;--bg-2:#14141C;--panel:#181822;--panel-2:#1F1F2C;
+  --border:#2A2A3A;--border-bright:#3A3A4F;--fg:#F5F5FA;--muted:#8B8BA0;--dim:#5C5C70;
+  --purple:#9999FF;--cyan:#38BDF8;--lcd-fg:#5EEAD4;
+  --led-green:#4ADE80;--led-amber:#FBBF24;--led-red:#F87171;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;position:relative}
+
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 10%,rgba(153,153,255,0.12) 0%,transparent 45%),radial-gradient(ellipse at 85% 80%,rgba(56,189,248,0.10) 0%,transparent 45%);pointer-events:none;z-index:0}
+
+/* === Navbar === */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(14,14,18,0.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0.85rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.logo{display:flex;align-items:center;gap:0.7rem;text-decoration:none;color:var(--fg)}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,#9999FF 0%,#38BDF8 100%);border-radius:8px;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-weight:700;font-size:15px;color:#0E0E12;box-shadow:0 4px 14px rgba(153,153,255,0.35)}
+.logo-text{font-family:'Unbounded',sans-serif;font-weight:700;font-size:0.95rem;letter-spacing:0.5px}
+.logo-text span{color:var(--purple)}
+.nav-right{display:flex;align-items:center;gap:1.2rem}
+.nav-links{display:flex;align-items:center;gap:1.5rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.74rem;text-transform:uppercase;letter-spacing:1.2px;transition:color 0.2s}
+.nav-links a:hover{color:var(--fg)}
+.nav-cta{background:linear-gradient(135deg,var(--purple) 0%,var(--cyan) 100%);color:#0E0E12!important;padding:0.55rem 1.15rem;border-radius:6px;font-weight:700!important;transition:transform 0.2s,box-shadow 0.2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(153,153,255,0.45)}
+
+.audio-toggle{display:flex;align-items:center;gap:0.4rem;background:var(--bg-2);border:1px solid var(--border-bright);padding:0.5rem 0.8rem;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:700;letter-spacing:1px;color:var(--fg);cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.audio-toggle:hover{border-color:var(--cyan);color:var(--cyan)}
+.audio-toggle.muted{color:var(--dim);border-color:var(--border)}
+.audio-toggle .audio-icon{font-size:0.85rem}
+
+@media(max-width:880px){.nav-links li:not(:last-child){display:none}.audio-toggle .audio-label{display:none}}
+
+/* === Hero === */
+.hero{position:relative;padding:9rem 2rem 5rem;max-width:1400px;margin:0 auto;z-index:1}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:0.55rem;font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:1.5rem;padding:0.45rem 1rem;border:1px solid rgba(56,189,248,0.3);border-radius:100px;background:rgba(56,189,248,0.05)}
+.hero-eyebrow::before{content:'';width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero h1{font-family:'Unbounded',sans-serif;font-size:clamp(2rem,5.5vw,4.2rem);font-weight:900;line-height:1.05;letter-spacing:-0.02em;margin-bottom:1.5rem;max-width:1100px}
+.hero h1 .gradient{background:linear-gradient(135deg,#9999FF 0%,#38BDF8 50%,#9999FF 100%);background-size:200% 200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 5s ease infinite}
+@keyframes shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero .subtitle{font-size:1.02rem;color:var(--muted);max-width:680px;line-height:1.7;margin-bottom:2.5rem}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary,.btn-secondary{display:inline-flex;align-items:center;gap:0.6rem;padding:0.95rem 1.7rem;font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;text-decoration:none;border-radius:8px;transition:all 0.2s;cursor:pointer;border:none}
+.btn-primary{background:linear-gradient(135deg,var(--purple) 0%,var(--cyan) 100%);color:#0E0E12}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(153,153,255,0.3)}
+.btn-secondary{background:transparent;color:var(--fg);border:1px solid var(--border-bright)}
+.btn-secondary:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+
+/* === Section heads === */
+.section-head{max-width:1400px;margin:0 auto 2rem;padding:0 2rem;position:relative;z-index:1}
+.section-head .label{font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:0.85rem;display:block}
+.section-head h2{font-family:'Unbounded',sans-serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;letter-spacing:-0.01em;margin-bottom:0.8rem;line-height:1.15}
+.section-head p{color:var(--muted);font-size:0.92rem;max-width:660px;line-height:1.7}
+
+/* === Console === */
+.console-section{padding:5rem 2rem 4rem;position:relative;z-index:1}
+.console-wrap{max-width:1400px;margin:0 auto}
+.console-chassis{background:linear-gradient(180deg,#1A1A26 0%,#14141E 100%);border:1px solid var(--border-bright);border-radius:24px;padding:1.5rem;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.05);transition:box-shadow 0.3s}
+.console-chassis::before,.console-chassis::after{content:'';position:absolute;left:28px;right:28px;height:2px;background:linear-gradient(90deg,transparent 0%,var(--purple) 30%,var(--cyan) 70%,transparent 100%);opacity:0.7;border-radius:2px;filter:blur(0.5px)}
+.console-chassis::before{top:10px}.console-chassis::after{bottom:10px}
+
+.console-chassis.flash{animation:chassisFlash 0.5s ease-out}
+@keyframes chassisFlash{
+  0%{box-shadow:0 30px 70px -20px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.05)}
+  40%{box-shadow:0 30px 70px -20px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.05),0 0 60px 2px rgba(153,153,255,0.35)}
+  100%{box-shadow:0 30px 70px -20px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.05)}
+}
+
+/* LCD */
+.lcd{background:linear-gradient(180deg,#0A1F1C 0%,#051210 100%);border:1px solid #1A3A35;border-radius:12px;padding:1rem 1.4rem;margin-bottom:1.5rem;font-family:'JetBrains Mono',monospace;position:relative;overflow:hidden;box-shadow:inset 0 0 30px rgba(94,234,212,0.06);transition:border-color 0.3s,box-shadow 0.3s}
+.lcd::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,rgba(0,0,0,0.18) 2px,rgba(0,0,0,0.18) 3px);pointer-events:none}
+.lcd-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;position:relative;z-index:1}
+.lcd-tool{display:flex;align-items:center;gap:0.75rem}
+.lcd-tool-icon{width:10px;height:10px;background:var(--lcd-fg);border-radius:50%;box-shadow:0 0 12px var(--lcd-fg);animation:blink 1.5s infinite;flex-shrink:0}
+.lcd-tool-name{font-size:1.15rem;font-weight:700;color:var(--lcd-fg);text-shadow:0 0 8px rgba(94,234,212,0.5);letter-spacing:1.5px}
+.lcd-meta{display:flex;align-items:center;gap:0.55rem}
+.lcd-category{font-size:0.62rem;letter-spacing:1.5px;padding:0.22rem 0.5rem;border-radius:3px;background:rgba(94,234,212,0.08);color:var(--lcd-fg);border:1px solid rgba(94,234,212,0.3);font-weight:700}
+.lcd-shortcut{background:rgba(94,234,212,0.12);border:1px solid rgba(94,234,212,0.4);padding:0.32rem 0.7rem;border-radius:4px;font-size:0.74rem;color:var(--lcd-fg);font-weight:600;letter-spacing:0.5px}
+.lcd-desc{font-size:0.84rem;color:rgba(94,234,212,0.78);margin-top:0.6rem;position:relative;z-index:1;line-height:1.5}
+
+/* Console grid */
+.console-grid{display:grid;grid-template-columns:240px 1fr 290px;gap:1.25rem}
+@media(max-width:1024px){.console-grid{grid-template-columns:1fr}}
+.console-block{background:linear-gradient(180deg,#14141E 0%,#0F0F18 100%);border:1px solid var(--border);border-radius:14px;padding:1rem;position:relative;display:flex;flex-direction:column}
+.block-label{font-size:0.62rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--dim);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.block-label .dot{width:6px;height:6px;background:var(--purple);border-radius:50%;box-shadow:0 0 6px var(--purple);animation:blink 2s infinite}
+
+/* Faders */
+.faders{display:flex;justify-content:space-around;gap:0.5rem;flex:1;min-height:260px}
+.fader{flex:1;display:flex;flex-direction:column;align-items:center;gap:0.55rem;min-width:0}
+.fader-label{font-size:0.68rem;font-weight:700;letter-spacing:1.5px;color:var(--fg);text-align:center}
+.fader-body{display:flex;gap:0.35rem;flex:1;align-items:stretch;width:100%;justify-content:center}
+.fader-leds{display:flex;flex-direction:column;justify-content:space-between;padding:2px 0}
+.fader-leds span{width:5px;height:5px;background:#15151F;border-radius:1px;transition:all 0.08s}
+.fader-leds span.active{background:var(--led-green);box-shadow:0 0 5px var(--led-green)}
+.fader-leds span.active.warn{background:var(--led-amber);box-shadow:0 0 5px var(--led-amber)}
+.fader-leds span.active.peak{background:var(--led-red);box-shadow:0 0 5px var(--led-red)}
+.fader-rail{width:32px;background:linear-gradient(180deg,#0A0A12 0%,#15151F 100%);border-radius:4px;position:relative;cursor:grab;border:1px solid var(--border);touch-action:none;box-shadow:inset 0 0 8px rgba(0,0,0,0.5);user-select:none;-webkit-user-select:none}
+.fader-rail:active{cursor:grabbing}
+.fader-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(153,153,255,0.45) 0%,rgba(56,189,248,0.55) 100%);border-radius:0 0 3px 3px;pointer-events:none}
+.fader-knob{position:absolute;left:-5px;right:-5px;height:16px;background:linear-gradient(180deg,#3A3A4F 0%,#1F1F2C 100%);border:1px solid var(--border-bright);border-radius:3px;transform:translateY(-50%);box-shadow:0 4px 8px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.1);pointer-events:none}
+.fader-knob::before{content:'';position:absolute;left:4px;right:4px;top:50%;height:1.5px;background:var(--cyan);transform:translateY(-50%);box-shadow:0 0 5px var(--cyan)}
+.fader-value{font-size:0.74rem;color:var(--cyan);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0.5px}
+
+/* Viewer */
+.viewer-block{align-items:center}
+.viewer-frame{width:100%;max-width:360px;aspect-ratio:1;position:relative;flex:1;display:flex;align-items:center;justify-content:center}
+.viewer-frame svg{width:100%;height:100%;display:block;transition:filter 0.3s}
+.viewer-frame.flash svg{animation:viewerFlash 0.5s ease-out}
+@keyframes viewerFlash{0%,100%{filter:none}50%{filter:drop-shadow(0 0 24px rgba(56,189,248,0.6))}}
+.playback-controls{display:flex;align-items:center;gap:0.75rem;padding:0.55rem 0.85rem;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;margin-top:0.75rem;width:100%;max-width:360px;justify-content:center;flex-wrap:wrap}
+.play-btn{background:linear-gradient(135deg,var(--purple) 0%,var(--cyan) 100%);border:none;color:#0E0E12;width:36px;height:36px;border-radius:6px;display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:700;transition:transform 0.1s;font-family:'JetBrains Mono',monospace}
+.play-btn:hover{transform:scale(1.05)}
+.play-btn:active{transform:scale(0.95)}
+.time-display{font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--cyan);font-variant-numeric:tabular-nums;letter-spacing:1.5px;font-weight:600}
+.mode-tag{font-size:0.68rem;color:var(--purple);letter-spacing:1.5px;text-transform:uppercase;padding:0.22rem 0.55rem;border:1px solid rgba(153,153,255,0.3);border-radius:4px;background:rgba(153,153,255,0.05);font-weight:700}
+
+/* Pads */
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;flex:1;min-height:260px}
+.pad{background:linear-gradient(180deg,#1A1A26 0%,#0F0F18 100%);border:1px solid var(--border);border-radius:12px;padding:0.85rem;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;position:relative;overflow:hidden;transition:all 0.2s;font-family:'JetBrains Mono',monospace;text-align:left;color:var(--fg)}
+.pad::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,rgba(153,153,255,0.18),transparent 60%);opacity:0;transition:opacity 0.3s;pointer-events:none}
+.pad:hover{border-color:var(--border-bright);transform:translateY(-1px)}
+.pad:hover::before{opacity:1}
+.pad.active{border-color:var(--purple);background:linear-gradient(180deg,#25253A 0%,#1A1A2A 100%);box-shadow:0 0 22px rgba(153,153,255,0.25),inset 0 0 20px rgba(153,153,255,0.08)}
+.pad.active::before{opacity:1}
+.pad-icon{font-size:1.4rem;color:var(--muted);transition:color 0.2s,text-shadow 0.2s;margin-bottom:0.35rem}
+.pad.active .pad-icon{color:var(--purple);text-shadow:0 0 14px rgba(153,153,255,0.7)}
+.pad-name{font-size:0.78rem;font-weight:700;letter-spacing:1px;color:var(--fg);margin-bottom:0.15rem}
+.pad-key{font-size:0.62rem;color:var(--dim);letter-spacing:1.2px}
+.pad.active .pad-key{color:var(--cyan)}
+
+/* === Keyboard Deck === */
+.keyboard-deck{margin-top:1.25rem;background:linear-gradient(180deg,#14141E 0%,#0F0F18 100%);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem 1.2rem}
+.keys-row{display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-top:0.2rem}
+.key{background:linear-gradient(180deg,#1F1F2C 0%,#14141E 100%);border:1px solid var(--border-bright);border-radius:8px;padding:0.5rem 0.55rem;min-width:68px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0.2rem;transition:all 0.08s;color:var(--fg);font-family:'JetBrains Mono',monospace;position:relative;box-shadow:0 3px 0 #0A0A12,inset 0 1px 0 rgba(255,255,255,0.05)}
+.key:hover{border-color:var(--purple);transform:translateY(-1px)}
+.key.active{background:linear-gradient(180deg,#2A2A40 0%,#1F1F30 100%);border-color:var(--purple);box-shadow:0 0 22px rgba(153,153,255,0.4),0 1px 0 #0A0A12,inset 0 1px 0 rgba(255,255,255,0.1);transform:translateY(2px)}
+.key-cap{font-size:0.82rem;font-weight:700;color:var(--fg);letter-spacing:0.5px;line-height:1}
+.key.active .key-cap{color:var(--purple);text-shadow:0 0 10px rgba(153,153,255,0.7)}
+.key-label{font-size:0.56rem;color:var(--dim);letter-spacing:0.5px;text-transform:uppercase;line-height:1}
+.key.active .key-label{color:var(--cyan)}
+
+/* Guías */
+.guides-section{padding:5rem 2rem;position:relative;z-index:1}
+.guides-grid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+@media(max-width:900px){.guides-grid{grid-template-columns:1fr}}
+.guide-card{background:linear-gradient(180deg,#14141E 0%,#0F0F18 100%);border:1px solid var(--border);border-radius:16px;padding:2rem 1.8rem;position:relative;overflow:hidden;transition:transform 0.3s,border-color 0.3s}
+.guide-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--cyan));opacity:0.6}
+.guide-card:hover{transform:translateY(-4px);border-color:var(--border-bright)}
+.guide-num{font-family:'Unbounded',sans-serif;font-size:3.2rem;font-weight:900;background:linear-gradient(135deg,var(--purple) 0%,var(--cyan) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;margin-bottom:1rem;opacity:0.85}
+.guide-title{font-family:'Unbounded',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:0.5rem;letter-spacing:-0.01em}
+.guide-shortcut{display:inline-block;font-size:0.68rem;color:var(--cyan);letter-spacing:1.2px;padding:0.3rem 0.6rem;border:1px solid rgba(56,189,248,0.3);border-radius:4px;margin-bottom:1rem;background:rgba(56,189,248,0.05);font-weight:600}
+.guide-desc{color:var(--muted);font-size:0.88rem;line-height:1.65}
+.guide-list{list-style:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.guide-list li{font-size:0.78rem;color:var(--muted);padding:0.32rem 0;display:flex;align-items:center;gap:0.6rem}
+.guide-list li::before{content:'▸';color:var(--purple);font-size:0.7rem}
+
+/* Footer */
+.footer{padding:3rem 2rem 2rem;border-top:1px solid var(--border);position:relative;z-index:1;text-align:center}
+.footer-content{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.footer-credit{color:var(--muted);font-size:0.82rem;letter-spacing:0.5px}
+.footer-credit span{color:var(--purple);font-weight:600}
+.footer-shortcuts{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;font-size:0.72rem;color:var(--dim);letter-spacing:1px}
+.footer-shortcuts span{display:flex;align-items:center;gap:0.4rem}
+.footer-shortcuts kbd{background:var(--bg-2);border:1px solid var(--border);padding:0.15rem 0.5rem;border-radius:3px;color:var(--fg);font-family:inherit;font-size:0.7rem}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">Ae</div>
+      <div class="logo-text">AE <span>Beat-Deck</span></div>
+    </a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#consola">Consola</a></li>
+        <li><a href="#guias">Keyframes</a></li>
+        <li><a href="#guias">Expresiones</a></li>
+        <li><a href="#consola" class="nav-cta">Probar</a></li>
+      </ul>
+      <button class="audio-toggle" id="audioToggle">
+        <span class="audio-icon">🔊</span>
+        <span class="audio-label">AUDIO: ON</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-eyebrow">Laboratorio Web · After Effects</div>
+  <h1>Domina el ritmo de After Effects mezclando <span class="gradient">curvas y código</span></h1>
+  <p class="subtitle">Un laboratorio web interactivo para entender fotogramas clave, el Editor de Gráficos y automatización con expresiones. Sube los faders, cambia los pads y mira cómo reacciona la animación en tiempo real — ahora con audio sintetizado en vivo.</p>
+  <div class="hero-actions">
+    <a href="#consola" class="btn-primary">▶ Probar Consola</a>
+    <a href="#guias" class="btn-secondary">Ver Guías Rápidas</a>
+  </div>
+</header>
+
+<!-- Consola -->
+<section class="console-section" id="consola">
+  <div class="section-head">
+    <span class="label">// Sección Principal</span>
+    <h2>La Consola DJ Interactiva</h2>
+    <p>Cada control mapea un concepto real de After Effects. Toca cualquier fader o pad: la pantalla LCD explicará la herramienta, el visor central reaccionará y el audio responderá en tiempo real.</p>
+  </div>
+
+  <div class="console-wrap">
+    <div class="console-chassis" id="chassis">
+
+      <!-- LCD -->
+      <div class="lcd" id="lcd">
+        <div class="lcd-row">
+          <div class="lcd-tool">
+            <div class="lcd-tool-icon"></div>
+            <div class="lcd-tool-name" id="lcdName">AE BEAT-DECK</div>
+          </div>
+          <div class="lcd-meta">
+            <span class="lcd-category" id="lcdCat">SYSTEM</span>
+            <span class="lcd-shortcut" id="lcdKey">READY</span>
+          </div>
+        </div>
+        <div class="lcd-desc" id="lcdDesc">Toca cualquier control para ver su nombre, atajo y explicación. Presiona teclas reales del teclado (P, S, R, T, A, U, F9...) para iluminar el deck.</div>
+      </div>
+
+      <!-- Grid principal -->
+      <div class="console-grid">
+
+        <!-- Faders -->
+        <div class="console-block">
+          <div class="block-label"><span>FADERS · TIME FX</span><span class="dot"></span></div>
+          <div class="faders">
+            <div class="fader" data-fader="speed">
+              <div class="fader-label">SPEED</div>
+              <div class="fader-body">
+                <div class="fader-leds" data-leds="10"></div>
+                <div class="fader-rail"><div class="fader-fill"></div><div class="fader-knob"></div></div>
+              </div>
+              <div class="fader-value">1.0x</div>
+            </div>
+            <div class="fader" data-fader="wiggle">
+              <div class="fader-label">WIGGLE</div>
+              <div class="fader-body">
+                <div class="fader-leds" data-leds="10"></div>
+                <div class="fader-rail"><div class="fader-fill"></div><div class="fader-knob"></div></div>
+              </div>
+              <div class="fader-value">0 px</div>
+            </div>
+            <div class="fader" data-fader="blur">
+              <div class="fader-label">BLUR</div>
+              <div class="fader-body">
+                <div class="fader-leds" data-leds="10"></div>
+                <div class="fader-rail"><div class="fader-fill"></div><div class="fader-knob"></div></div>
+              </div>
+              <div class="fader-value">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Viewer -->
+        <div class="console-block viewer-block">
+          <div class="block-label"><span>COMPOSITION VIEWER</span><span class="dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></span></div>
+          <div class="viewer-frame" id="viewerFrame">
+            <svg id="viewer" viewBox="-100 -100 200 200">
+              <defs>
+                <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#15152A" stop-opacity="0.6"/><stop offset="100%" stop-color="#0E0E12" stop-opacity="0"/></radialGradient>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9999FF"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+              </defs>
+              <circle cx="0" cy="0" r="95" fill="url(#bgGrad)"/>
+              <circle cx="0" cy="0" r="90" fill="none" stroke="#2A2A3A" stroke-width="0.5" stroke-dasharray="2 4"/>
+              <circle cx="0" cy="0" r="60" fill="none" stroke="#2A2A3A" stroke-width="0.5" stroke-dasharray="2 4"/>
+              <line x1="-95" y1="0" x2="95" y2="0" stroke="#2A2A3A" stroke-width="0.5"/>
+              <line x1="0" y1="-95" x2="0" y2="95" stroke="#2A2A3A" stroke-width="0.5"/>
+              <g id="blurTrails"></g>
+              <g id="shapeGroup" filter="url(#glow)">
+                <path id="mainShape" d="M -25 -30 L 25 -30 L 35 0 L 25 30 L -25 30 L -35 0 Z" fill="none" stroke="url(#neonGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="4" fill="#38BDF8"/>
+                <circle cx="0" cy="0" r="1.5" fill="#0E0E12"/>
+              </g>
+              <text x="-92" y="-88" fill="#5C5C70" font-size="6" font-family="monospace">1920×1080 · 30fps</text>
+              <text x="55" y="92" fill="#5C5C70" font-size="6" font-family="monospace" id="frameLabel">00:00:00</text>
+            </svg>
+          </div>
+          <div class="playback-controls">
+            <button class="play-btn" id="playBtn" title="Play / Pause [SPACE]">❚❚</button>
+            <div class="time-display" id="timeDisplay">00:00:00</div>
+            <div class="mode-tag" id="modeTag">LINEAL</div>
+          </div>
+        </div>
+
+        <!-- Pads -->
+        <div class="console-block">
+          <div class="block-label"><span>KEYFRAME PADS</span><span class="dot"></span></div>
+          <div class="pads">
+            <button class="pad active" data-pad="lineal">
+              <div><div class="pad-icon">◆</div><div class="pad-name">LINEAL</div></div>
+              <div class="pad-key">Velocidad constante</div>
+            </button>
+            <button class="pad" data-pad="ease">
+              <div><div class="pad-icon">⏳</div><div class="pad-name">EASY EASE</div></div>
+              <div class="pad-key">Suavizado orgánico</div>
+            </button>
+            <button class="pad" data-pad="hold">
+              <div><div class="pad-icon">■</div><div class="pad-name">HOLD</div></div>
+              <div class="pad-key">Stop-motion</div>
+            </button>
+            <button class="pad" data-pad="expr">
+              <div><div class="pad-icon">ƒ(x)</div><div class="pad-name">EXPRESIÓN</div></div>
+              <div class="pad-key">Rotación continua</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard Deck -->
+      <div class="keyboard-deck">
+        <div class="block-label"><span>SHORTCUT DECK · AE KEYBOARD</span><span class="dot"></span></div>
+        <div class="keys-row" id="keysRow">
+          <button class="key" data-sc="p"><span class="key-cap">P</span><span class="key-label">Position</span></button>
+          <button class="key" data-sc="s"><span class="key-cap">S</span><span class="key-label">Scale</span></button>
+          <button class="key" data-sc="r"><span class="key-cap">R</span><span class="key-label">Rotation</span></button>
+          <button class="key" data-sc="t"><span class="key-cap">T</span><span class="key-label">Opacity</span></button>
+          <button class="key" data-sc="a"><span class="key-cap">A</span><span class="key-label">Anchor</span></button>
+          <button class="key" data-sc="u"><span class="key-cap">U</span><span class="key-label">Keyframes</span></button>
+          <button class="key" data-sc="f9"><span class="key-cap">F9</span><span class="key-label">EasyEase</span></button>
+          <button class="key" data-sc="shift-f3"><span class="key-cap">⇧F3</span><span class="key-label">GraphEd</span></button>
+          <button class="key" data-sc="ctrl-d"><span class="key-cap">⌃D</span><span class="key-label">Duplicate</span></button>
+          <button class="key" data-sc="ctrl-shift-c"><span class="key-cap">⌃⇧C</span><span class="key-label">PreComp</span></button>
+          <button class="key" data-sc="alt-click"><span class="key-cap">Alt+🖱</span><span class="key-label">Expr</span></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Guías -->
+<section class="guides-section" id="guias">
+  <div class="section-head">
+    <span class="label">// Pilares de After Effects</span>
+    <h2>Guías Rápidas</h2>
+    <p>Los 3 fundamentos que sostienen todo en After Effects. Memoriza estos atajos y tendrás el 80% del flujo de trabajo dominado.</p>
+  </div>
+  <div class="guides-grid">
+    <div class="guide-card">
+      <div class="guide-num">01</div>
+      <div class="guide-title">Propiedades Transform</div>
+      <div class="guide-shortcut">P · S · R · T · A</div>
+      <p class="guide-desc">Cada capa tiene 5 propiedades animables. Pulsa la letra para revelarlas en la línea de tiempo y anima con fotogramas clave.</p>
+      <ul class="guide-list">
+        <li>P — Position (Posición)</li><li>S — Scale (Escala)</li><li>R — Rotation (Rotación)</li>
+        <li>T — Opacity (Opacidad)</li><li>A — Anchor Point (Punto de anclaje)</li>
+      </ul>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num">02</div>
+      <div class="guide-title">Editor de Gráficos</div>
+      <div class="guide-shortcut">SHIFT + F3</div>
+      <p class="guide-desc">El Editor de Gráficos te permite modificar la velocidad y curva de interpolación entre keyframes. Es la diferencia entre una animación robótica y una orgánica.</p>
+      <ul class="guide-list">
+        <li>F9 — Easy Ease (suavizado rápido)</li><li>Curva Bezier — control manual</li>
+        <li>Influencia de entrada y salida</li><li>Gráfico de velocidad vs valor</li>
+      </ul>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num">03</div>
+      <div class="guide-title">Lógica de Expresiones</div>
+      <div class="guide-shortcut">ALT + CLIC</div>
+      <p class="guide-desc">Las expresiones automatizan con código JavaScript. Alt+Clic en el cronómetro de cualquier propiedad para abrir el campo de expresión y escribir matemáticas.</p>
+      <ul class="guide-list">
+        <li>time * 360 — rotación por segundo</li><li>wiggle(frec, amp) — vibración</li>
+        <li>loopOut() — bucle infinito</li><li>thisComp.layer — referencia cruzada</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-credit">Proyecto académico multimedia · <span>AE Beat-Deck</span> · Diseñado para aprender After Effects jugando</div>
+    <div class="footer-shortcuts">
+      <span><kbd>P S R T A</kbd> Propiedades</span>
+      <span><kbd>F9</kbd> Easy Ease</span>
+      <span><kbd>Shift+F3</kbd> Graph Editor</span>
+      <span><kbd>Alt+Clic</kbd> Expresión</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════
+const state = {
+  playing: true, speed: 1.0, wiggle: 0, blur: 0,
+  mode: 'lineal', t: 0, lastTime: 0,
+  lastHoldStep: -1
+};
+
+// ═══════════════════════════════════════════
+// DATOS LCD
+// ═══════════════════════════════════════════
+const lcdData = {
+  speed: { name:'TIME REMAP · SPEED', cat:'EXPRESSION', key:'time * val', desc:'Multiplica el tiempo de la capa por un valor. Útil para ralentizar o acelerar clips sin tocar los keyframes originales.' },
+  wiggle: { name:'WIGGLE(freq, amp)', cat:'EXPRESSION', key:'Alt+Clic', desc:'Añade movimiento aleatorio a cualquier propiedad. El primer valor es la frecuencia (temblor/seg), el segundo la amplitud (px).' },
+  blur: { name:'MOTION BLUR', cat:'EFFECT', key:'Enable MB', desc:'Crea estela de movimiento en capas animadas. Actívalo por capa o globalmente para dar realismo a desplazamientos rápidos.' },
+  lineal: { name:'LINEAR KEYFRAME', cat:'KEYFRAME', key:'Ctrl+Clic', desc:'Velocidad constante entre keyframes. Robótico y mecánico, ideal para movimientos técnicos o interfaz. Punto de partida por defecto.' },
+  ease: { name:'EASY EASE · F9', cat:'KEYFRAME', key:'F9', desc:'Suaviza la entrada y salida de la animación. El icono del keyframe pasa de diamante a reloj de arena. Crea movimiento orgánico.' },
+  hold: { name:'HOLD KEYFRAME', cat:'KEYFRAME', key:'Ctrl+Alt+K', desc:'Congela el valor entre keyframes creando saltos bruscos. Perfecto para animación tipo stop-motion o reveals discretos.' },
+  expr: { name:'EXPRESSION · ƒ(x)', cat:'EXPRESSION', key:'Alt+Clic', desc:'Reemplaza keyframes por código JavaScript. Ejemplo: rotation = time * 360 genera una vuelta completa cada segundo, en bucle infinito.' },
+  'p': { name:'POSITION · P', cat:'TRANSFORM', key:'P', desc:'Revela la propiedad de Posición de la capa seleccionada. Anímala con keyframes para mover la capa por la composición.' },
+  's': { name:'SCALE · S', cat:'TRANSFORM', key:'S', desc:'Revela la propiedad de Escala. Modifica el tamaño de la capa; activa el candado para escalar uniformemente.' },
+  'r': { name:'ROTATION · R', cat:'TRANSFORM', key:'R', desc:'Revela la propiedad de Rotación. Permite girar la capa alrededor de su punto de anclaje.' },
+  't': { name:'OPACITY · T', cat:'TRANSFORM', key:'T', desc:'Revela la propiedad de Opacidad (T de Transparency). Controla el nivel de transparencia de la capa de 0% a 100%.' },
+  'a': { name:'ANCHOR POINT · A', cat:'TRANSFORM', key:'A', desc:'Revela el Punto de Anclaje. Es el pivote de todas las transformaciones; moverlo cambia el centro de rotación y escala.' },
+  'u': { name:'U KEY · REVEAL ANIMATED', cat:'SHORTCUT', key:'U', desc:'Revela todas las propiedades animadas (con keyframes) de la capa seleccionada. Esencial para editar animaciones rápidas sin buscar propiedades.' },
+  'f9': { name:'EASY EASE · F9', cat:'KEYFRAME', key:'F9', desc:'Aplica suavizado Easy Ease a los keyframes seleccionados. Crea aceleración y desaceleración natural. El atajo más usado en AE.' },
+  'shift-f3': { name:'GRAPH EDITOR · SHIFT+F3', cat:'SHORTCUT', key:'Shift + F3', desc:'Abre o cierra el Editor de Gráficos. Permite afinar la curva de interpolación entre keyframes con control Bezier manual.' },
+  'ctrl-d': { name:'DUPLICATE · CTRL+D', cat:'SHORTCUT', key:'Ctrl + D', desc:'Duplica la capa seleccionada. La copia mantiene todos los keyframes y propiedades de la original, colocada justo encima.' },
+  'ctrl-shift-c': { name:'PRE-COMP · CTRL+SHIFT+C', cat:'SHORTCUT', key:'Ctrl + Shift + C', desc:'Pre-compone las capas seleccionadas en una nueva composición. Agrupa elementos para aplicar efectos globales o reutilizar.' },
+  'alt-click': { name:'EXPRESSION · ALT+CLIC', cat:'EXPRESSION', key:'Alt + Clic', desc:'Abre el campo de expresiones en el cronómetro de cualquier propiedad. Escribe JavaScript para automatizar animaciones sin keyframes.' }
+};
+
+// ═══════════════════════════════════════════
+// REFERENCIAS DOM
+// ═══════════════════════════════════════════
+const lcdName=document.getElementById('lcdName'), lcdCat=document.getElementById('lcdCat'),
+      lcdKey=document.getElementById('lcdKey'), lcdDesc=document.getElementById('lcdDesc'),
+      lcd=document.getElementById('lcd'), chassis=document.getElementById('chassis'),
+      viewerFrame=document.getElementById('viewerFrame'),
+      shapeGroup=document.getElementById('shapeGroup'), mainShape=document.getElementById('mainShape'),
+      blurTrails=document.getElementById('blurTrails'), frameLabel=document.getElementById('frameLabel'),
+      timeDisplay=document.getElementById('timeDisplay'), modeTag=document.getElementById('modeTag'),
+      playBtn=document.getElementById('playBtn'), audioToggle=document.getElementById('audioToggle');
+
+// ═══════════════════════════════════════════
+// MOTOR DE AUDIO — Web Audio API
+// ═══════════════════════════════════════════
+let audioCtx=null, masterGain=null, audioEnabled=true;
+let bgOsc=null, bgGain=null, bgFilter=null, lfo=null, lfoGain=null;
+let subBassLastTime=0, prevPosX=0, prevDerivSign=0;
+let lastSweepTime=0, lastSweepValue=-1;
+
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain();
+    masterGain.gain.value=0.35;
+    masterGain.connect(audioCtx.destination);
+    // Oscilador de fondo para textura de wiggle
+    bgOsc=audioCtx.createOscillator(); bgOsc.type='sawtooth'; bgOsc.frequency.value=80;
+    bgFilter=audioCtx.createBiquadFilter(); bgFilter.type='lowpass'; bgFilter.frequency.value=200; bgFilter.Q.value=3;
+    bgGain=audioCtx.createGain(); bgGain.gain.value=0;
+    // LFO para micro-vibración
+    lfo=audioCtx.createOscillator(); lfo.type='sine'; lfo.frequency.value=7;
+    lfoGain=audioCtx.createGain(); lfoGain.gain.value=0;
+    lfo.connect(lfoGain); lfoGain.connect(bgGain.gain);
+    bgOsc.connect(bgFilter); bgFilter.connect(bgGain); bgGain.connect(masterGain);
+    bgOsc.start(); lfo.start();
+  }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+
+// Sub-bass: latido grave en extremos de movimiento
+function playSubBass(){
+  if(!audioCtx||!audioEnabled) return;
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator(); osc.type='sine';
+  osc.frequency.setValueAtTime(72,now);
+  osc.frequency.exponentialRampToValueAtTime(52,now+0.18);
+  const g=audioCtx.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(0.55,now+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.45);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(now); osc.stop(now+0.5);
+}
+
+// Sweep de filtro analógico para faders
+function playFilterSweep(val01){
+  if(!audioCtx||!audioEnabled) return;
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator(); osc.type='sawtooth';
+  const baseFreq=90+val01*420;
+  osc.frequency.setValueAtTime(baseFreq*0.5,now);
+  osc.frequency.exponentialRampToValueAtTime(baseFreq,now+0.06);
+  const filt=audioCtx.createBiquadFilter(); filt.type='lowpass'; filt.Q.value=8;
+  filt.frequency.setValueAtTime(200,now);
+  filt.frequency.exponentialRampToValueAtTime(200+val01*3500,now+0.12);
+  const g=audioCtx.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(0.22,now+0.01);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.22);
+  osc.connect(filt); filt.connect(g); g.connect(masterGain);
+  osc.start(now); osc.stop(now+0.25);
+}
+
+// Sonidos de los 4 pads
+function playPadSound(type){
+  if(!audioCtx||!audioEnabled) return;
+  const now=audioCtx.currentTime;
+  if(type==='lineal'){
+    const osc=audioCtx.createOscillator(); osc.type='square';
+    osc.frequency.setValueAtTime(440,now);
+    osc.frequency.exponentialRampToValueAtTime(110,now+0.08);
+    const g=audioCtx.createGain();
+    g.gain.setValueAtTime(0.28,now);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.12);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now+0.15);
+  } else if(type==='ease'){
+    const osc=audioCtx.createOscillator(); osc.type='sine';
+    osc.frequency.setValueAtTime(220,now);
+    osc.frequency.exponentialRampToValueAtTime(880,now+0.3);
+    const filt=audioCtx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=2000;
+    const g=audioCtx.createGain();
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.22,now+0.05);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+    osc.connect(filt); filt.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now+0.45);
+  } else if(type==='hold'){
+    const bufSize=audioCtx.sampleRate*0.05;
+    const buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<bufSize;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/bufSize,3);
+    const noise=audioCtx.createBufferSource(); noise.buffer=buf;
+    const filt=audioCtx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=2200; filt.Q.value=2;
+    const g=audioCtx.createGain(); g.gain.value=0.35;
+    noise.connect(filt); filt.connect(g); g.connect(masterGain);
+    noise.start(now);
+  } else if(type==='expr'){
+    const notes=[261.63,329.63,392,523.25];
+    notes.forEach((freq,i)=>{
+      const osc=audioCtx.createOscillator(); osc.type='triangle'; osc.frequency.value=freq;
+      const g=audioCtx.createGain();
+      const s=now+i*0.055;
+      g.gain.setValueAtTime(0,s);
+      g.gain.linearRampToValueAtTime(0.14,s+0.01);
+      g.gain.exponentialRampToValueAtTime(0.001,s+0.3);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(s); osc.stop(s+0.35);
+    });
+  }
+}
+
+// Sonido de tecla mecánica
+function playKeyClick(){
+  if(!audioCtx||!audioEnabled) return;
+  const now=audioCtx.currentTime;
+  const bufSize=audioCtx.sampleRate*0.03;
+  const buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate);
+  const data=buf.getChannelData(0);
+  for(let i=0;i<bufSize;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/bufSize,2);
+  const noise=audioCtx.createBufferSource(); noise.buffer=buf;
+  const filt=audioCtx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=1600; filt.Q.value=1.5;
+  const g=audioCtx.createGain(); g.gain.value=0.28;
+  noise.connect(filt); filt.connect(g); g.connect(masterGain);
+  noise.start(now);
+  const osc=audioCtx.createOscillator(); osc.type='triangle';
+  osc.frequency.setValueAtTime(900,now);
+  osc.frequency.exponentialRampToValueAtTime(400,now+0.02);
+  const og=audioCtx.createGain();
+  og.gain.setValueAtTime(0.12,now);
+  og.gain.exponentialRampToValueAtTime(0.001,now+0.04);
+  osc.connect(og); og.connect(masterGain);
+  osc.start(now); osc.stop(now+0.05);
+}
+
+// Actualizar textura de wiggle en audio
+function updateWiggleAudio(){
+  if(!audioCtx||!bgGain) return;
+  const target=audioEnabled?(state.wiggle/25)*0.05:0;
+  bgGain.gain.linearRampToValueAtTime(target,audioCtx.currentTime+0.12);
+  if(lfoGain) lfoGain.gain.linearRampToValueAtTime((state.wiggle/25)*0.03,audioCtx.currentTime+0.12);
+  if(bgFilter) bgFilter.frequency.linearRampToValueAtTime(150+state.wiggle*18,audioCtx.currentTime+0.12);
+  if(bgOsc&&state.wiggle>0){
+    const wobble=(Math.random()-0.5)*state.wiggle*1.5;
+    bgOsc.frequency.linearRampToValueAtTime(80+wobble,audioCtx.currentTime+0.04);
+  }
+}
+
+// ═══════════════════════════════════════════
+// LCD
+// ═══════════════════════════════════════════
+let lcdResetTimer;
+function updateLCD(key){
+  const d=lcdData[key]; if(!d) return;
+  lcdName.textContent=d.name; lcdCat.textContent=d.cat;
+  lcdCat.className='lcd-category '+d.cat.toLowerCase();
+  lcdKey.textContent=d.key; lcdDesc.textContent=d.desc;
+  lcd.style.borderColor='rgba(94,234,212,0.7)';
+  lcd.style.boxShadow='inset 0 0 30px rgba(94,234,212,0.15),0 0 20px rgba(94,234,212,0.12)';
+  clearTimeout(lcdResetTimer);
+  lcdResetTimer=setTimeout(()=>{lcd.style.borderColor='';lcd.style.boxShadow='';},900);
+}
+
+// ═══════════════════════════════════════════
+// FLASH VISUAL (chasis + plato)
+// ═══════════════════════════════════════════
+function flashChassis(){
+  chassis.classList.remove('flash');
+  void chassis.offsetWidth;
+  chassis.classList.add('flash');
+  viewerFrame.classList.remove('flash');
+  void viewerFrame.offsetWidth;
+  viewerFrame.classList.add('flash');
+  setTimeout(()=>{chassis.classList.remove('flash');viewerFrame.classList.remove('flash');},500);
+}
+
+// ═══════════════════════════════════════════
+// FADERS
+// ═══════════════════════════════════════════
+function setupFaders(){
+  document.querySelectorAll('.fader').forEach(fader=>{
+    const rail=fader.querySelector('.fader-rail'),
+          fill=fader.querySelector('.fader-fill'),
+          knob=fader.querySelector('.fader-knob'),
+          valueEl=fader.querySelector('.fader-value'),
+          ledsContainer=fader.querySelector('.fader-leds'),
+          faderName=fader.dataset.fader;
+    for(let i=0;i<10;i++) ledsContainer.appendChild(document.createElement('span'));
+    const leds=ledsContainer.querySelectorAll('span');
+    let value=0.5;
+
+    function render(){
+      const knobPos=(1-value)*100;
+      knob.style.top=`${knobPos}%`;
+      fill.style.height=`${value*100}%`;
+      const activeLeds=Math.round(value*10);
+      leds.forEach((led,i)=>{
+        led.classList.remove('active','warn','peak');
+        if(i<activeLeds){
+          led.classList.add('active');
+          if(i>=8) led.classList.add('peak');
+          else if(i>=6) led.classList.add('warn');
+        }
+      });
+      if(faderName==='speed'){state.speed=0.2+value*2.3;valueEl.textContent=state.speed.toFixed(1)+'x';}
+      else if(faderName==='wiggle'){state.wiggle=value*25;valueEl.textContent=Math.round(state.wiggle)+' px';updateWiggleAudio();}
+      else if(faderName==='blur'){state.blur=value;valueEl.textContent=Math.round(value*100)+'%';}
+    }
+
+    function setFromY(clientY){
+      const rect=rail.getBoundingClientRect();
+      let v=1-(clientY-rect.top)/rect.height;
+      value=Math.max(0,Math.min(1,v));
+      render();
+      updateLCD(faderName);
+      // Sonido de sweep durante arrastre
+      const now=performance.now();
+      if(now-lastSweepTime>55&&(lastSweepValue<0||Math.abs(value-lastSweepValue)>0.015)){
+        playFilterSweep(value);
+        lastSweepTime=now; lastSweepValue=value;
+      }
+    }
+
+    let dragging=false;
+    const onDown=(e)=>{dragging=true;ensureAudio();const y=e.touches?e.touches[0].clientY:e.clientY;setFromY(y);lastSweepValue=-1;e.preventDefault();};
+    const onMove=(e)=>{if(!dragging)return;const y=e.touches?e.touches[0].clientY:e.clientY;setFromY(y);e.preventDefault();};
+    const onUp=()=>{dragging=false;};
+    rail.addEventListener('mousedown',onDown);
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onUp);
+    rail.addEventListener('touchstart',onDown,{passive:false});
+    document.addEventListener('touchmove',onMove,{passive:false});
+    document.addEventListener('touchend',onUp);
+    render();
+  });
+}
+
+// ═══════════════════════════════════════════
+// PADS
+// ═══════════════════════════════════════════
+function setupPads(){
+  document.querySelectorAll('.pad').forEach(pad=>{
+    pad.addEventListener('click',()=>{
+      ensureAudio();
+      document.querySelectorAll('.pad').forEach(p=>p.classList.remove('active'));
+      pad.classList.add('active');
+      state.mode=pad.dataset.pad;
+      modeTag.textContent=state.mode.toUpperCase();
+      updateLCD(state.mode);
+      playPadSound(state.mode);
+      flashChassis();
+      state.lastHoldStep=-1;
+    });
+  });
+}
+
+// ═══════════════════════════════════════════
+// PLAY / PAUSE
+// ═══════════════════════════════════════════
+function togglePlay(){
+  state.playing=!state.playing;
+  playBtn.textContent=state.playing?'❚❚':'▶';
+}
+playBtn.addEventListener('click',()=>{ensureAudio();togglePlay();});
+
+// ═══════════════════════════════════════════
+// AUDIO TOGGLE
+// ═══════════════════════════════════════════
+audioToggle.addEventListener('click',()=>{
+  ensureAudio();
+  audioEnabled=!audioEnabled;
+  const icon=audioToggle.querySelector('.audio-icon');
+  const label=audioToggle.querySelector('.audio-label');
+  if(audioEnabled){
+    icon.textContent='🔊'; label.textContent='AUDIO: ON';
+    audioToggle.classList.remove('muted');
+    if(masterGain) masterGain.gain.linearRampToValueAtTime(0.35,audioCtx.currentTime+0.1);
+  } else {
+    icon.textContent='🔇'; label.textContent='MUTE';
+    audioToggle.classList.add('muted');
+    if(masterGain) masterGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+0.1);
+  }
+});
+
+// ═══════════════════════════════════════════
+// KEYBOARD DECK — Click + Teclado físico
+// ═══════════════════════════════════════════
+function triggerKey(id){
+  const keyEl=document.querySelector(`.key[data-sc="${id}"]`);
+  if(!keyEl) return;
+  keyEl.classList.add('active');
+  setTimeout(()=>keyEl.classList.remove('active'),220);
+  playKeyClick();
+  updateLCD(id);
+  flashChassis();
+}
+
+document.querySelectorAll('.key').forEach(keyEl=>{
+  keyEl.addEventListener('click',()=>{
+    ensureAudio();
+    triggerKey(keyEl.dataset.sc);
+  });
+});
+
+// Mapeo de teclas físicas
+document.addEventListener('keydown',(e)=>{
+  if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA') return;
+
+  // ESPACIO = Play/Pause
+  if(e.code==='Space'){e.preventDefault();ensureAudio();togglePlay();return;}
+
+  const key=e.key.toLowerCase();
+  let scId=null;
+
+  if(e.ctrlKey&&e.shiftKey&&key==='c') scId='ctrl-shift-c';
+  else if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&key==='d') scId='ctrl-d';
+  else if(e.shiftKey&&e.code==='F3') scId='shift-f3';
+  else if(e.code==='F9') scId='f9';
+  else if(!e.ctrlKey&&!e.altKey&&!e.shiftKey&&['p','s','r','t','a','u'].includes(key)) scId=key;
+
+  if(scId){
+    e.preventDefault();
+    ensureAudio();
+    triggerKey(scId);
+  }
+});
+
+// ═══════════════════════════════════════════
+// EASING
+// ═══════════════════════════════════════════
+function easeInOut(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+
+// ═══════════════════════════════════════════
+// BUCLE DE ANIMACIÓN
+// ═══════════════════════════════════════════
+function animate(now){
+  if(!state.lastTime) state.lastTime=now;
+  const dt=(now-state.lastTime)/1000;
+  state.lastTime=now;
+  if(state.playing) state.t+=dt*state.speed;
+
+  const t=state.t;
+  let rotation,scale,posX,posY;
+
+  if(state.mode==='lineal'){
+    rotation=(t*60)%360;
+    const pulse=(t*1.5)%1;
+    scale=1+Math.sin(pulse*Math.PI*2)*0.15;
+    posX=Math.sin(t*1.2)*22;
+    posY=Math.cos(t*1.5)*18;
+  } else if(state.mode==='ease'){
+    const cycle=(t*0.6)%1;
+    const eased=easeInOut(cycle);
+    rotation=(eased*180)+Math.floor(t*0.6)*180;
+    scale=0.9+eased*0.4;
+    posX=(eased-0.5)*55;
+    posY=Math.sin(eased*Math.PI)*-28;
+  } else if(state.mode==='hold'){
+    const stepDur=0.35;
+    const step=Math.floor(t/stepDur);
+    const numSteps=8;
+    const stepIdx=step%numSteps;
+    rotation=stepIdx*45;
+    scale=0.9+(stepIdx%2)*0.2;
+    const angles=[0,45,90,135,180,225,270,315];
+    const ang=angles[stepIdx]*Math.PI/180;
+    posX=Math.cos(ang)*26;
+    posY=Math.sin(ang)*26;
+
+    // Sonido robótico en cada paso de HOLD
+    if(state.playing&&state.lastHoldStep>=0&&step!==state.lastHoldStep){
+      if(audioCtx&&audioEnabled){
+        const audioNow=audioCtx.currentTime;
+        const bufSize=audioCtx.sampleRate*0.04;
+        const buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate);
+        const data=buf.getChannelData(0);
+        for(let i=0;i<bufSize;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/bufSize,2);
+        const noise=audioCtx.createBufferSource(); noise.buffer=buf;
+        const filt=audioCtx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value=1800; filt.Q.value=2;
+        const g=audioCtx.createGain(); g.gain.value=0.2;
+        noise.connect(filt); filt.connect(g); g.connect(masterGain);
+        noise.start(audioNow);
+      }
+    }
+    state.lastHoldStep=step;
+  } else if(state.mode==='expr'){
+    rotation=(t*360)%360;
+    scale=1+Math.sin(t*4)*0.08;
+    posX=Math.sin(t*2)*14;
+    posY=Math.cos(t*3)*14;
+  }
+
+  // Wiggle
+  if(state.wiggle>0){
+    const wFreq=5;
+    posX+=Math.sin(t*wFreq)*state.wiggle*0.35+(Math.random()-0.5)*state.wiggle*0.5;
+    posY+=Math.cos(t*wFreq*1.3)*state.wiggle*0.35+(Math.random()-0.5)*state.wiggle*0.5;
+  }
+
+  // Detectar extremos para sub-bass beat
+  if(state.playing&&state.mode!=='hold'){
+    const deriv=posX-prevPosX;
+    const derivSign=Math.sign(deriv);
+    if(derivSign!==0&&prevDerivSign!==0&&derivSign!==prevDerivSign){
+      const n=performance.now();
+      if(n-subBassLastTime>120){
+        playSubBass();
+        subBassLastTime=n;
+      }
+    }
+    if(derivSign!==0) prevDerivSign=derivSign;
+  }
+  prevPosX=posX;
+
+  // Aplicar transformación
+  shapeGroup.setAttribute('transform',`translate(${posX.toFixed(2)} ${posY.toFixed(2)}) rotate(${rotation.toFixed(2)}) scale(${scale.toFixed(3)})`);
+
+  // Motion blur trails
+  if(state.blur>0.05){
+    const trail=mainShape.cloneNode(false);
+    trail.setAttribute('stroke','rgba(153,153,255,0.3)');
+    trail.setAttribute('stroke-width','1.5');
+    const tg=document.createElementNS('http://www.w3.org/2000/svg','g');
+    tg.setAttribute('transform',`translate(${posX.toFixed(2)} ${posY.toFixed(2)}) rotate(${rotation.toFixed(2)}) scale(${scale.toFixed(3)})`);
+    tg.appendChild(trail);
+    blurTrails.appendChild(tg);
+    const maxTrails=Math.floor(state.blur*12);
+    while(blurTrails.children.length>maxTrails) blurTrails.removeChild(blurTrails.firstChild);
+  } else {
+    while(blurTrails.firstChild) blurTrails.removeChild(blurTrails.firstChild);
+  }
+  Array.from(blurTrails.children).forEach((tg,i)=>{
+    const op=(1-i/Math.max(1,blurTrails.children.length))*state.blur*0.4;
+    tg.setAttribute('opacity',op.toFixed(2));
+  });
+
+  // Timecode
+  const totalSec=t%100;
+  const frames=Math.floor((totalSec%1)*30);
+  const secs=Math.floor(totalSec);
+  const mins=Math.floor(secs/60);
+  const tc=String(mins).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')+':'+String(frames).padStart(2,'0');
+  timeDisplay.textContent=tc;
+  frameLabel.textContent=tc;
+
+  // Actualizar wiggle audio texture continuamente
+  if(state.wiggle>0&&audioCtx&&audioEnabled) updateWiggleAudio();
+
+  requestAnimationFrame(animate);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+setupFaders();
+setupPads();
+updateLCD('lineal');
+requestAnimationFrame(animate);
+
+// Activar audio al primer click en cualquier parte
+document.addEventListener('click',()=>ensureAudio(),{once:true});
+</script>
+</body>
+</html>
